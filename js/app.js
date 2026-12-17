@@ -3,7 +3,7 @@ import { singaporeLine } from './clock.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------
@@ -379,4 +379,18 @@ tick();
 refreshRates(false);
 window.addEventListener('online', () => refreshRates(true));
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// Updates: check whenever the app is opened or brought back to the front
+// (Android often resumes an app instead of restarting it), and reload once
+// when a new version has taken over, so it shows straight away.
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  });
+}
