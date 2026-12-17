@@ -13,6 +13,7 @@ import qrcode.image.svg
 URL = "https://kecl-dev.github.io/essential-calculator/"
 VERSION = "1.0.4"
 DATE = "December 2026"
+AUTHOR = "Choon-Lin Ke"
 
 DOCS = Path(__file__).resolve().parent
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -24,7 +25,7 @@ qr_svg = qr_svg[qr_svg.index("<svg"):]   # drop the XML declaration
 icon = (DOCS.parent / "icons" / "icon-192.png").as_uri()
 
 HTML = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>eCal installation guide</title>
+<html lang="en"><head><meta charset="utf-8"><title>eCal installation guide and summary</title>
 <style>
   @page {{ size: A4; margin: 13mm 16mm; }}
   body {{ font: 10.3pt/1.4 "Segoe UI", Arial, sans-serif; color: #14201f; margin: 0; }}
@@ -32,6 +33,15 @@ HTML = f"""<!DOCTYPE html>
   header img {{ width: 52px; height: 52px; }}
   h1 {{ font-size: 19pt; margin: 0; }}
   .sub {{ color: #5d6b69; margin: 2px 0 0; }}
+  .by {{ margin: 1px 0 0; font-size: 9.5pt; }}
+  .page {{ break-before: page; }}
+  .page h1 {{ font-size: 16pt; color: #0f766e; margin: 0 0 4px; }}
+  .lead {{ margin: 0 0 6px; }}
+  .feat {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }}
+  .feat .box p {{ margin: 0 0 4px; }}
+  .ex td, .ex th {{ padding: 3px 6px; }}
+  .ex td:last-child, .ex td:first-child {{ white-space: nowrap; }}
+  .nowrap {{ white-space: nowrap; }}
   .intro {{ display: flex; gap: 18px; align-items: center; margin: 14px 0 6px; }}
   .intro p {{ margin: 0 0 6px; }}
   .addr {{ font-weight: 600; color: #0f766e; font-size: 11.5pt; }}
@@ -53,7 +63,8 @@ HTML = f"""<!DOCTYPE html>
 <header>
   <img src="{icon}" alt="">
   <div><h1>eCal &ndash; Essential Calculator</h1>
-  <p class="sub">Installation guide &middot; version {VERSION} &middot; {DATE}</p></div>
+  <p class="sub">Installation guide &middot; version {VERSION} &middot; {DATE}</p>
+  <p class="by">Author: <b>{AUTHOR}</b> &middot; developed with the help of Claude by Anthropic</p></div>
 </header>
 
 <div class="intro">
@@ -113,6 +124,65 @@ HTML = f"""<!DOCTYPE html>
 <p style="margin:0">Android: long-press the icon, <b>App info</b>, <b>Uninstall</b>. &nbsp;iPhone: long-press the icon, <b>Remove App</b>. &nbsp;Windows: Start menu, right-click eCal, <b>Uninstall</b>.</p>
 
 <footer>Exchange rates: European Central Bank (via Frankfurter), with open.er-api.com for other currencies. Mid-market rates, without bank or card fees.</footer>
+
+<section class="page">
+<h1>About eCal</h1>
+<p class="lead">eCal (Essential Calculator) brings together the calculations needed most often, at home and when travelling,
+in one simple app: a calculator, unit conversion and currency exchange, with a clock always on top.
+It works on Android, iPhone and Windows, and keeps working offline.</p>
+
+<div class="feat">
+  <div class="box"><h2>Calculator</h2>
+    <ul>
+      <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;).</li>
+      <li>Live result as you type; a history list you can tap to reuse an answer.</li>
+      <li>Exact decimal maths, so 0.1 + 0.2 gives 0.3 and 1 &divide; 3 &times; 3 gives 1.</li>
+      <li>On Windows the keyboard works too (Enter, Backspace, Esc).</li>
+    </ul></div>
+  <div class="box"><h2>Units</h2>
+    <ul>
+      <li>Length, weight, temperature, volume (including US cups and spoons), area (including ft&sup2; and m&sup2;) and speed.</li>
+      <li>Type one value and see it in every unit of that kind at once; tap a row to convert from that unit.</li>
+      <li>Uses the exact international definitions of each unit.</li>
+    </ul></div>
+  <div class="box"><h2>Currency</h2>
+    <ul>
+      <li>Any pair of about 160 currencies, with S$ as the default; buttons for recently used currencies.</li>
+      <li>Daily mid-market rates from the European Central Bank, with a second source for currencies it does not cover.</li>
+      <li>Rates are saved on the device with their date, so conversion works offline.</li>
+      <li>Reminder to pay in local currency abroad, not S$ (dynamic currency conversion costs 3&ndash;5% more).</li>
+    </ul></div>
+  <div class="box"><h2>Quick tips (mental maths)</h2>
+    <p>For each currency pair, eCal works out a simple rule you can do in your head, both ways, from the current rate,
+    with its error margin and a worked example. Examples (December 2026):</p>
+    <table class="ex">
+      <tr><th>Currency</th><th>To S$</th><th>Error</th></tr>
+      <tr><td>Japanese yen</td><td>drop 2 zeros, &times; 0.8</td><td>~0.5% low</td></tr>
+      <tr><td>HK dollar</td><td>&divide; 6</td><td>~0.2% high</td></tr>
+      <tr><td>US dollar</td><td>&times; 1.3</td><td>~0.2% low</td></tr>
+    </table></div>
+  <div class="box"><h2>Clock</h2>
+    <ul>
+      <li>Current time with seconds, and the date, on every screen.</li>
+      <li>Abroad in a different time zone, Singapore time (hours and minutes) is shown underneath, with the day if it differs.</li>
+    </ul></div>
+  <div class="box"><h2>Settings and convenience</h2>
+    <ul>
+      <li>Decimal places from 0 to 5; 12- or 24-hour clock.</li>
+      <li>Opens on the screen you used last; history and settings are kept on each device.</li>
+      <li>Very small results are never rounded to 0 (they show 3 significant figures).</li>
+    </ul></div>
+</div>
+
+<h2>Privacy and how it works</h2>
+<ul>
+  <li>No account, no sign-in, no advertising or tracking. History and settings never leave the device.</li>
+  <li>The only internet use is fetching exchange rates (and app updates).</li>
+  <li>eCal is an installable web app (PWA) hosted on GitHub Pages. It updates itself automatically when opened.</li>
+</ul>
+
+<footer>eCal version {VERSION} &middot; {DATE} &middot; Author: {AUTHOR}, developed with the help of Claude by Anthropic &middot; <span class="nowrap">{URL}</span></footer>
+</section>
 </body></html>
 """
 
