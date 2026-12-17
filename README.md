@@ -26,3 +26,8 @@ Once installed it works offline. To pick up code changes, run the server again a
 | `js/currency.js` | Rate fetching and caching, quick-tip generator |
 | `js/app.js` | Screens and state |
 | `sw.js` | Offline cache: bump `VERSION` on each release |
+
+## Installation guide
+One-page PDF: [docs/eCal-Installation-Guide.pdf](docs/eCal-Installation-Guide.pdf)
+(web: https://kecl-dev.github.io/essential-calculator/docs/eCal-Installation-Guide.pdf).
+Rebuild it with `python docs/build_guide.py` (needs the `qrcode` package and Microsoft Edge).
