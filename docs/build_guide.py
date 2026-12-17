@@ -27,8 +27,8 @@ icon = (DOCS.parent / "icons" / "icon-192.png").as_uri()
 HTML = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>eCal installation guide and summary</title>
 <style>
-  @page {{ size: A4; margin: 13mm 16mm; }}
-  body {{ font: 10.3pt/1.4 "Segoe UI", Arial, sans-serif; color: #14201f; margin: 0; }}
+  @page {{ size: A4; margin: 11mm 15mm; }}
+  body {{ font: 10pt/1.36 "Segoe UI", Arial, sans-serif; color: #14201f; margin: 0; }}
   header {{ display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #0f766e; padding-bottom: 10px; }}
   header img {{ width: 52px; height: 52px; }}
   h1 {{ font-size: 19pt; margin: 0; }}
@@ -42,22 +42,22 @@ HTML = f"""<!DOCTYPE html>
   .ex td, .ex th {{ padding: 3px 6px; }}
   .ex td:last-child, .ex td:first-child {{ white-space: nowrap; }}
   .nowrap {{ white-space: nowrap; }}
-  .intro {{ display: flex; gap: 18px; align-items: center; margin: 14px 0 6px; }}
-  .intro p {{ margin: 0 0 6px; }}
+  .intro {{ display: flex; gap: 18px; align-items: center; margin: 10px 0 4px; }}
+  .intro p {{ margin: 0 0 4px; }}
   .addr {{ font-weight: 600; color: #0f766e; font-size: 11.5pt; }}
   .qr {{ flex: none; text-align: center; font-size: 8.5pt; color: #5d6b69; }}
-  .qr svg {{ width: 30mm; height: 30mm; display: block; }}
-  h2 {{ font-size: 12.5pt; color: #0f766e; margin: 11px 0 4px; }}
-  .grid {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }}
+  .qr svg {{ width: 26mm; height: 26mm; display: block; }}
+  h2 {{ font-size: 12.5pt; color: #0f766e; margin: 8px 0 3px; }}
+  .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }}
   .box {{ border: 1px solid #d5dcdb; border-radius: 8px; padding: 8px 12px 6px; break-inside: avoid; }}
   .box h2 {{ margin-top: 0; }}
   ol, ul {{ margin: 0; padding-left: 18px; }}
-  li {{ margin-bottom: 3px; }}
+  li {{ margin-bottom: 2px; }}
   .tip {{ font-size: 9.5pt; color: #5d6b69; margin: 4px 0; }}
   table {{ border-collapse: collapse; width: 100%; }}
-  th, td {{ text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid #d5dcdb; }}
+  th, td {{ text-align: left; vertical-align: top; padding: 3px 8px; border-bottom: 1px solid #d5dcdb; }}
   th {{ background: #e9eeed; }}
-  footer {{ margin-top: 10px; font-size: 8.5pt; color: #5d6b69; border-top: 1px solid #d5dcdb; padding-top: 6px; }}
+  footer {{ margin-top: 6px; font-size: 8.5pt; color: #5d6b69; border-top: 1px solid #d5dcdb; padding-top: 6px; }}
 </style></head><body>
 
 <header>
@@ -100,7 +100,15 @@ HTML = f"""<!DOCTYPE html>
       <li>Click <b>Install</b> at the right of the address bar (or the &middot;&middot;&middot; menu, <b>Apps</b>, <b>Install this site as an app</b>).</li>
       <li>Tick <b>Pin to taskbar</b> or <b>Create desktop shortcut</b> if you like.</li>
     </ol>
-    <p class="tip">eCal is also in the Start menu. A tall, narrow window suits it best.</p>
+    <p class="tip">Also in the Start menu. A narrow window suits it best.</p>
+  </div>
+  <div class="box"><h2>Mac (MacBook, iMac)</h2>
+    <ol>
+      <li>Open the address in <b>Safari</b> (macOS 14 Sonoma or later).</li>
+      <li>Menu <b>File</b>, <b>Add to Dock</b>, check the name is eCal, click <b>Add</b>.</li>
+      <li>Open eCal from the Dock.</li>
+    </ol>
+    <p class="tip">In Chrome or Edge, click <b>Install</b> in the address bar instead.</p>
   </div>
 </div>
 
@@ -121,7 +129,7 @@ HTML = f"""<!DOCTYPE html>
 </table>
 
 <h2>Removing eCal</h2>
-<p style="margin:0">Android: long-press the icon, <b>App info</b>, <b>Uninstall</b>. &nbsp;iPhone: long-press the icon, <b>Remove App</b>. &nbsp;Windows: Start menu, right-click eCal, <b>Uninstall</b>.</p>
+<p style="margin:0">Android: long-press the icon, <b>App info</b>, <b>Uninstall</b>. &nbsp;iPhone: long-press the icon, <b>Remove App</b>. &nbsp;Windows: Start menu, right-click eCal, <b>Uninstall</b>. &nbsp;Mac: in Finder, open <b>Applications</b> in your home folder and move eCal to the Bin.</p>
 
 <footer>Exchange rates: European Central Bank (via Frankfurter), with open.er-api.com for other currencies. Mid-market rates, without bank or card fees.</footer>
 
@@ -129,7 +137,7 @@ HTML = f"""<!DOCTYPE html>
 <h1>About eCal</h1>
 <p class="lead">eCal (Essential Calculator) brings together the calculations needed most often, at home and when travelling,
 in one simple app: a calculator, unit conversion and currency exchange, with a clock always on top.
-It works on Android, iPhone and Windows, and keeps working offline.</p>
+It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
 
 <div class="feat">
   <div class="box"><h2>Calculator</h2>
@@ -137,7 +145,7 @@ It works on Android, iPhone and Windows, and keeps working offline.</p>
       <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;).</li>
       <li>Live result as you type; a history list you can tap to reuse an answer.</li>
       <li>Exact decimal maths, so 0.1 + 0.2 gives 0.3 and 1 &divide; 3 &times; 3 gives 1.</li>
-      <li>On Windows the keyboard works too (Enter, Backspace, Esc).</li>
+      <li>On a Windows PC or Mac the keyboard works too (Enter, Backspace, Esc).</li>
     </ul></div>
   <div class="box"><h2>Units</h2>
     <ul>
