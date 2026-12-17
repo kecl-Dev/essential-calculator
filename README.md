@@ -9,7 +9,7 @@ No build step and no third-party libraries: plain HTML, CSS and JavaScript.
 - **Units**: length, weight, temperature, volume, area, speed. Type a value and all units are shown; tap a row to convert from it.
 - **Currency**: any pair, with S$ as the default. Rates come from the ECB (via Frankfurter), plus open.er-api.com for currencies the ECB does not cover.
   Rates are saved on the device for offline use. **Quick tips** give a mental-maths rule in both directions, with its error margin.
-- Clock with seconds, decimal places setting (0–5), and the app reopens on the last-used screen.
+- Clock with seconds; when abroad in another time zone, Singapore time (hours and minutes) shows underneath. Decimal places setting (0–5), and the app reopens on the last-used screen.
 
 ## Run on Windows
 ```powershell

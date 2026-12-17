@@ -1,8 +1,9 @@
 import { Q, fmt, evaluate } from './exact.js';
+import { singaporeLine } from './clock.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.0.2';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------
@@ -52,6 +53,9 @@ function tick() {
     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !state.clock24,
   });
   $('clock-date').textContent = now.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const sg = singaporeLine(now, { clock24: state.clock24 });   // only when abroad in another time zone
+  $('clock-sg').hidden = !sg;
+  if (sg) $('clock-sg').textContent = sg;
   setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
 }
 
