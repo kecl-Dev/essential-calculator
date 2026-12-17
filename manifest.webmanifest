@@ -1,7 +1,7 @@
 {
-  "name": "Essential Calculator",
-  "short_name": "Calculator",
-  "description": "Calculator, unit conversion and currency exchange with mental-maths tips.",
+  "name": "eCal",
+  "short_name": "eCal",
+  "description": "eCal (Essential Calculator): calculator, unit conversion and currency exchange with mental-maths tips.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

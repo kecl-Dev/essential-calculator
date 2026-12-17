@@ -1,6 +1,6 @@
 // Offline support: serve the app from cache, update it in the background.
 // Bump VERSION when releasing so old caches are removed.
-const VERSION = 'ec-1.0.0';
+const VERSION = 'ec-1.0.1';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'js/app.js', 'js/exact.js', 'js/units.js', 'js/currency.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

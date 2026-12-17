@@ -1,4 +1,4 @@
-# Essential Calculator
+# eCal (Essential Calculator)
 
 An installable web app (PWA) with a calculator, unit conversion and currency exchange.
 No build step and no third-party libraries: plain HTML, CSS and JavaScript.

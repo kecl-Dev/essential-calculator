@@ -2,7 +2,7 @@ import { Q, fmt, evaluate } from './exact.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------
