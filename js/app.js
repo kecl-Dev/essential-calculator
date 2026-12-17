@@ -3,7 +3,7 @@ import { singaporeLine } from './clock.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.0.5';
+export const VERSION = '1.0.6';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------

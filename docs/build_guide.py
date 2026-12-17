@@ -11,7 +11,7 @@ import qrcode
 import qrcode.image.svg
 
 URL = "https://kecl-dev.github.io/essential-calculator/"
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 DATE = "December 2026"
 AUTHOR = "Choon-Lin Ke"
 
