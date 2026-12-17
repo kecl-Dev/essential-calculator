@@ -1,0 +1,28 @@
+# Essential Calculator
+
+An installable web app (PWA) with a calculator, unit conversion and currency exchange.
+No build step and no third-party libraries: plain HTML, CSS and JavaScript.
+
+## Features
+- **Calculator**: + − × ÷ and brackets with normal precedence; exact fraction maths, so 0.1 + 0.2 = 0.3.
+  History tape (tap a line to reuse its result). Keyboard works on Windows (Enter, Backspace, Esc).
+- **Units**: length, weight, temperature, volume, area, speed. Type a value and all units are shown; tap a row to convert from it.
+- **Currency**: any pair, with S$ as the default. Rates come from the ECB (via Frankfurter), plus open.er-api.com for currencies the ECB does not cover.
+  Rates are saved on the device for offline use. **Quick tips** give a mental-maths rule in both directions, with its error margin.
+- Clock with seconds, decimal places setting (0–5), and the app reopens on the last-used screen.
+
+## Run on Windows
+```powershell
+python -m http.server 8765 --bind 127.0.0.1
+```
+Open http://localhost:8765 in Edge or Chrome, then use **Install app** in the address bar.
+Once installed it works offline. To pick up code changes, run the server again and reopen the app twice.
+
+## Files
+| File | Purpose |
+|---|---|
+| `js/exact.js` | Exact arithmetic (BigInt fractions), expression parser, number formatting |
+| `js/units.js` | Unit tables (exact international definitions) |
+| `js/currency.js` | Rate fetching and caching, quick-tip generator |
+| `js/app.js` | Screens and state |
+| `sw.js` | Offline cache: bump `VERSION` on each release |

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Essential Calculator</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="clock">
+      <span id="clock-time">--:--:--</span>
+      <span id="clock-date"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Calculator -->
+    <section id="calc" class="screen" hidden>
+      <div class="history-bar">
+        <span>History</span>
+        <button id="hist-clear" class="link">Clear</button>
+      </div>
+      <ol id="history" class="history" aria-label="Calculation history"></ol>
+      <div class="display" aria-live="polite">
+        <div id="expr" class="expr"></div>
+        <div id="result" class="result">0</div>
+      </div>
+      <div class="keypad">
+        <button data-k="C" class="fn">C</button>
+        <button data-k="(" class="fn">(</button>
+        <button data-k=")" class="fn">)</button>
+        <button data-k="÷" class="op">÷</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="×" class="op">×</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="−" class="op">−</button>
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="+" class="op">+</button>
+        <button data-k="0">0</button>
+        <button data-k=".">.</button>
+        <button data-k="⌫" class="fn" aria-label="Backspace">⌫</button>
+        <button data-k="=" class="eq">=</button>
+      </div>
+    </section>
+
+    <!-- Units -->
+    <section id="units" class="screen" hidden>
+      <div id="unit-cats" class="chips" role="tablist"></div>
+      <div class="field-row">
+        <input id="unit-value" class="amount" type="text" inputmode="decimal" autocomplete="off" aria-label="Value">
+        <select id="unit-from" aria-label="From unit"></select>
+      </div>
+      <p class="hint">Tap a row to convert from that unit.</p>
+      <ul id="unit-list" class="rows"></ul>
+    </section>
+
+    <!-- Currency -->
+    <section id="fx" class="screen" hidden>
+      <div id="fx-recent" class="chips"></div>
+      <div class="field-row">
+        <input id="fx-amount" class="amount" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount">
+        <select id="fx-from" aria-label="From currency"></select>
+      </div>
+      <div class="swap-row"><button id="fx-swap" class="swap" aria-label="Swap currencies">⇅</button></div>
+      <div class="field-row">
+        <output id="fx-result" class="amount out">0</output>
+        <select id="fx-to" aria-label="To currency"></select>
+      </div>
+      <p id="fx-rate" class="rate"></p>
+
+      <div class="card">
+        <h2>Quick tip (mental maths)</h2>
+        <div id="fx-tips"></div>
+      </div>
+
+      <p class="note">At card terminals and ATMs abroad, choose the <b>local currency</b>, not S$: the “pay in S$” option (DCC) costs 3–5% more.</p>
+      <div class="status-row">
+        <span id="fx-status"></span>
+        <button id="fx-refresh" class="link">Refresh rates</button>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="settings" class="screen" hidden>
+      <div class="card">
+        <h2>Decimal places</h2>
+        <p class="hint">Results are rounded to at most this many places.</p>
+        <div id="set-dp" class="seg"></div>
+      </div>
+      <div class="card">
+        <h2>Clock</h2>
+        <div id="set-clock" class="seg">
+          <button data-v="12">12-hour</button><button data-v="24">24-hour</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Exchange rates</h2>
+        <p id="set-rates" class="hint"></p>
+        <p class="hint">Sources: European Central Bank (via Frankfurter), with open.er-api.com for currencies the ECB does not cover. Mid-market rates, no bank or card fees.</p>
+      </div>
+      <p class="hint center">Essential Calculator · v<span id="version"></span></p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-screen="calc"><span class="ico">±</span>Calculator</button>
+    <button data-screen="units"><span class="ico">⇄</span>Units</button>
+    <button data-screen="fx"><span class="ico">$</span>Currency</button>
+    <button data-screen="settings"><span class="ico">⚙</span>Settings</button>
+  </nav>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

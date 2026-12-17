@@ -1,0 +1,378 @@
+import { Q, fmt, evaluate } from './exact.js';
+import { CATEGORIES, convert } from './units.js';
+import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
+
+export const VERSION = '1.0.0';
+const $ = (id) => document.getElementById(id);
+
+// ---------- Saved state ----------
+const DEFAULTS = {
+  screen: 'calc', dp: 2, clock24: false,
+  expr: '', justEvaluated: false,
+  unitCat: 'length', unitFrom: 'm', unitValue: '1',
+  fxFrom: 'JPY', fxTo: 'SGD', fxAmount: '1000', fxRecent: ['JPY', 'HKD', 'USD', 'MYR', 'CNY', 'EUR'],
+};
+const state = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('ec.state') || '{}') };
+let history = JSON.parse(localStorage.getItem('ec.history') || '[]');
+const save = () => localStorage.setItem('ec.state', JSON.stringify(state));
+const saveHistory = () => localStorage.setItem('ec.history', JSON.stringify(history.slice(0, 100)));
+// Round to the chosen decimal places, but never show a non-zero value as 0:
+// tiny values get 3 significant figures instead (e.g. 1 m² = 0.000247 acres).
+function num(q, opts) {
+  q = Q.from(q);
+  let s = fmt(q, state.dp, opts);
+  if (!q.isZero() && /^-?0(\.0*)?$/.test(s)) {
+    let dp = state.dp;
+    while (/^-?0(\.0*)?$/.test(fmt(q, dp, { group: false })) && dp < 30) dp++;
+    s = fmt(q, dp + 2, opts);
+  }
+  return s;
+}
+
+// Amount fields accept plain numbers or simple sums like "3×12.5".
+function readAmount(text) {
+  const s = text.replace(/,/g, '').replace(/\*/g, '×').replace(/\//g, '÷').trim();
+  return s ? evaluate(s) : null;
+}
+
+// ---------- Screens ----------
+function show(screen) {
+  state.screen = screen; save();
+  document.querySelectorAll('.screen').forEach((s) => (s.hidden = s.id !== screen));
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.screen === screen));
+  if (screen === 'fx') renderFx();
+  if (screen === 'units') renderUnits();
+}
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(b.dataset.screen)));
+
+// ---------- Clock ----------
+function tick() {
+  const now = new Date();
+  $('clock-time').textContent = now.toLocaleTimeString('en-SG', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !state.clock24,
+  });
+  $('clock-date').textContent = now.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+}
+
+// ---------- Calculator ----------
+const OPS = ['+', '−', '×', '÷'];
+const last = () => state.expr.slice(-1);
+const openCount = () => [...state.expr].filter((c) => c === '(').length - [...state.expr].filter((c) => c === ')').length;
+const currentNumber = () => (state.expr.match(/[\d.]*$/) || [''])[0];
+
+// Best-effort value of an unfinished expression, for the live preview.
+function preview(expr) {
+  let e = expr.replace(/[+−×÷(]+$/, '');
+  e += ')'.repeat(Math.max(0, [...e].filter((c) => c === '(').length - [...e].filter((c) => c === ')').length));
+  return e ? evaluate(e) : null;
+}
+
+function press(k) {
+  const fresh = state.justEvaluated;
+  state.justEvaluated = false;
+  if (/\d/.test(k)) {
+    if (fresh) state.expr = '';
+    if (last() === ')') state.expr += '×';
+    if (currentNumber() === '0') state.expr = state.expr.slice(0, -1);
+    state.expr += k;
+  } else if (k === '.') {
+    if (fresh) state.expr = '';
+    if (currentNumber().includes('.')) return;
+    if (last() === ')') state.expr += '×';
+    state.expr += currentNumber() === '' ? '0.' : '.';
+  } else if (OPS.includes(k)) {
+    if (state.expr === '' || last() === '(') { if (k === '−') state.expr += k; }
+    else if (OPS.includes(last())) {
+      const prev = state.expr.slice(-2, -1);
+      if (k === '−' && (last() === '×' || last() === '÷')) state.expr += k;          // e.g. 5 × −3
+      else if (OPS.includes(prev)) state.expr = state.expr.slice(0, -2) + k;
+      else state.expr = state.expr.slice(0, -1) + k;
+    } else state.expr += k;
+  } else if (k === '(') {
+    if (fresh) state.expr = '';
+    if (/[\d.)]/.test(last())) state.expr += '×';
+    state.expr += '(';
+  } else if (k === ')') {
+    if (openCount() > 0 && !OPS.includes(last()) && last() !== '(') state.expr += ')';
+  } else if (k === '⌫') {
+    state.expr = fresh ? '' : state.expr.slice(0, -1);
+  } else if (k === 'C') {
+    state.expr = '';
+  } else if (k === '=') {
+    if (fresh) { state.justEvaluated = true; return; }   // don't repeat the same sum
+    return equals();
+  }
+  renderCalc();
+}
+
+function equals() {
+  if (!state.expr) return;
+  let e = state.expr.replace(/[+−×÷(]+$/, '');
+  e += ')'.repeat(Math.max(0, openCount()));
+  try {
+    const v = evaluate(e);
+    const exact = fmt(v, 15, { group: false });
+    history.unshift({ expr: e, value: exact });
+    saveHistory();
+    state.expr = exact;
+    state.justEvaluated = true;
+    renderCalc();
+    renderHistory();
+  } catch (err) {
+    $('result').textContent = err.message;
+    $('result').classList.add('error');
+  }
+}
+
+// Show numbers in the expression with thousands separators.
+const prettyExpr = (e) => e.replace(/\d+(\.\d*)?/g, (m) => {
+  const [i, f] = m.split('.');
+  return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f !== undefined ? '.' + f : '');
+});
+
+function renderCalc() {
+  save();
+  const r = $('result');
+  r.classList.remove('error');
+  $('expr').textContent = state.justEvaluated ? '' : prettyExpr(state.expr);
+  try {
+    const v = preview(state.expr);
+    r.textContent = v ? num(v) : '0';
+    r.classList.toggle('dim', !state.justEvaluated && !!state.expr);
+  } catch { /* keep the last preview while typing */ }
+  $('expr').scrollLeft = 1e6;
+}
+
+function renderHistory() {
+  const ol = $('history');
+  ol.replaceChildren(...history.slice(0, 100).reverse().map((h) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="h-expr"></span><span class="h-val"></span>`;
+    li.querySelector('.h-expr').textContent = prettyExpr(h.expr) + ' =';
+    li.querySelector('.h-val').textContent = num(h.value);
+    li.title = 'Tap to use this result';
+    li.onclick = () => useValue(h.value);
+    return li;
+  }));
+  ol.scrollTop = ol.scrollHeight;
+}
+
+// Put a history result into the current expression.
+function useValue(v) {
+  const neg = v.startsWith('-');
+  if (state.justEvaluated || state.expr === '') state.expr = v;
+  else if (OPS.includes(last()) || last() === '(') state.expr += neg && last() !== '(' ? `(${v})` : v;
+  else state.expr += '×' + (neg ? `(${v})` : v);
+  state.justEvaluated = false;
+  renderCalc();
+}
+
+document.querySelectorAll('.keypad button').forEach((b) => (b.onclick = () => press(b.dataset.k)));
+$('hist-clear').onclick = () => { history = []; saveHistory(); renderHistory(); };
+
+const KEYMAP = { '*': '×', x: '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', Delete: 'C', ',': '.' };
+document.addEventListener('keydown', (ev) => {
+  if (state.screen !== 'calc' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const k = KEYMAP[ev.key] ?? ev.key;
+  if (/^[\d.()+=]$/.test(k) || ['×', '÷', '−', '⌫', 'C'].includes(k)) {
+    ev.preventDefault();
+    press(k);
+  }
+});
+
+// ---------- Units ----------
+const cat = () => CATEGORIES.find((c) => c.id === state.unitCat) ?? CATEGORIES[0];
+
+function buildUnitControls() {
+  $('unit-cats').replaceChildren(...CATEGORIES.map((c) => {
+    const b = document.createElement('button');
+    b.textContent = c.name;
+    b.onclick = () => {
+      state.unitCat = c.id;
+      state.unitFrom = { length: 'm', weight: 'kg', temp: '°C', volume: 'L', area: 'm²', speed: 'km/h' }[c.id];
+      renderUnits();
+    };
+    b.dataset.id = c.id;
+    return b;
+  }));
+}
+
+function renderUnits() {
+  const c = cat();
+  if (!c.units.some((u) => u[0] === state.unitFrom)) state.unitFrom = c.units[0][0];
+  save();
+  document.querySelectorAll('#unit-cats button').forEach((b) => b.classList.toggle('active', b.dataset.id === c.id));
+  const sel = $('unit-from');
+  sel.replaceChildren(...c.units.map(([id, name]) => new Option(`${id} · ${name}`, id)));
+  sel.value = state.unitFrom;
+  if (document.activeElement !== $('unit-value')) $('unit-value').value = state.unitValue;
+
+  let v = null;
+  try { v = readAmount(state.unitValue); } catch { /* typing */ }
+  $('unit-list').replaceChildren(...c.units.filter((u) => u[0] !== state.unitFrom).map(([id, name]) => {
+    const li = document.createElement('li');
+    const out = v ? convert(c, v, state.unitFrom, id) : null;
+    li.innerHTML = `<span class="r-val"></span><span class="r-unit"><b></b><small></small></span>`;
+    li.querySelector('.r-val').textContent = out ? num(out) : '–';
+    li.querySelector('b').textContent = id;
+    li.querySelector('small').textContent = name;
+    li.onclick = () => {
+      if (out) state.unitValue = num(out, { group: false });
+      state.unitFrom = id;
+      renderUnits();
+    };
+    return li;
+  }));
+}
+
+$('unit-value').addEventListener('input', (e) => { state.unitValue = e.target.value; renderUnits(); });
+$('unit-from').addEventListener('change', (e) => { state.unitFrom = e.target.value; renderUnits(); });
+
+// ---------- Currency ----------
+let fx = cachedRates();
+let fxStatus = fx ? 'cached' : 'none';
+
+const rateOf = (c) => fx?.rates?.[c];                    // per 1 SGD
+const cross = (from, to) => Q.from(rateOf(to)).div(Q.from(rateOf(from))); // `to` per 1 `from`
+const sig = (x) => Number(x.toPrecision(6)).toLocaleString('en', { maximumSignificantDigits: 6 });
+
+function fillCurrencySelects() {
+  if (!fx) return;
+  const codes = Object.keys(fx.rates).sort();
+  for (const id of ['fx-from', 'fx-to']) {
+    const sel = $(id), v = id === 'fx-from' ? state.fxFrom : state.fxTo;
+    sel.replaceChildren(...codes.map((c) => new Option(`${c} · ${currencyName(c)}`, c)));
+    sel.value = v;
+  }
+}
+
+function useCurrency(c) {
+  // Tapping a recent currency converts between it and S$.
+  if (state.fxFrom === 'SGD') state.fxTo = c; else state.fxFrom = c;
+  if (state.fxFrom === state.fxTo) state.fxTo = 'SGD';
+  remember(c);
+  renderFx();
+}
+
+function remember(c) {
+  if (c === 'SGD') return;
+  state.fxRecent = [c, ...state.fxRecent.filter((x) => x !== c)].slice(0, 6);
+}
+
+function tipLine(from, to, amount) {
+  const r = cross(from, to).toNumber();
+  const t = quickTip(r);
+  const ex = amount && amount.toNumber() > 0 ? amount.toNumber() : exampleAmount(r);
+  const d = stdDigits(to);
+  const f = (x) => sym(to) + x.toLocaleString('en', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const exTxt = sym(from) + ex.toLocaleString('en', { maximumFractionDigits: stdDigits(from) });
+  const div = document.createElement('div');
+  div.className = 'tip';
+  div.innerHTML = `<div class="tip-head"></div><div class="tip-rule"></div><div class="tip-err"></div>`;
+  div.querySelector('.tip-head').textContent = `${sym(from).trim()} → ${sym(to).trim()}`;
+  div.querySelector('.tip-rule').textContent = t.text || 'Same number';
+  div.querySelector('.tip-err').textContent =
+    `Error: ${errText(t.err)}. ${exTxt} ≈ ${f(ex * t.f)} by the tip; exact ${f(ex * r)}.`;
+  return div;
+}
+
+function renderFx() {
+  save();
+  fillCurrencySelects();
+  const status = $('fx-status');
+  if (!fx) {
+    $('fx-result').textContent = '–';
+    $('fx-rate').textContent = '';
+    $('fx-tips').textContent = 'Rates are needed: connect to the internet and tap “Refresh rates”.';
+    status.textContent = fxStatus === 'loading' ? 'Loading rates…' : 'No rates yet';
+    return;
+  }
+  if (!rateOf(state.fxFrom)) state.fxFrom = 'JPY';
+  if (!rateOf(state.fxTo)) state.fxTo = 'SGD';
+
+  $('fx-recent').replaceChildren(...state.fxRecent.filter(rateOf).map((c) => {
+    const b = document.createElement('button');
+    b.textContent = c;
+    b.classList.toggle('active', c === state.fxFrom || c === state.fxTo);
+    b.onclick = () => useCurrency(c);
+    return b;
+  }));
+  if (document.activeElement !== $('fx-amount')) $('fx-amount').value = state.fxAmount;
+
+  const { fxFrom: from, fxTo: to } = state;
+  const rate = cross(from, to);
+  let amount = null;
+  try { amount = readAmount(state.fxAmount); } catch { /* typing */ }
+  $('fx-result').textContent = amount ? num(amount.mul(rate), { minDp: Math.min(state.dp, stdDigits(to)) }) : '–';
+  const src = [fx.src[from], fx.src[to]].includes('ER') ? 'open.er-api.com' : 'ECB';
+  const date = src === 'ECB' ? fx.ecbDate : fx.erDate;
+  $('fx-rate').textContent = `1 ${from} = ${sig(rate.toNumber())} ${to} · 1 ${to} = ${sig(1 / rate.toNumber())} ${from} · ${src}, ${date ?? '?'}`;
+
+  $('fx-tips').replaceChildren(
+    tipLine(from, to, amount),
+    tipLine(to, from, null),   // reverse direction: a round example amount
+  );
+
+  const age = new Date(fx.fetchedAt).toLocaleString('en-SG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  status.textContent = fxStatus === 'loading' ? 'Updating rates…'
+    : fxStatus === 'offline' ? `Offline: using rates saved ${age}`
+    : `Rates saved ${age}`;
+  $('set-rates').textContent = `ECB date ${fx.ecbDate ?? '–'}; other currencies ${fx.erDate ?? '–'}. Saved on this device ${age}.`;
+}
+
+async function refreshRates(force) {
+  fxStatus = 'loading';
+  if (state.screen === 'fx') renderFx();
+  try {
+    const r = await loadRates({ force });
+    fx = r; fxStatus = r.status;
+  } catch {
+    fxStatus = fx ? 'offline' : 'none';
+  }
+  if (state.screen === 'fx') renderFx(); else if (fx) renderFxSettingsOnly();
+}
+function renderFxSettingsOnly() {
+  const age = new Date(fx.fetchedAt).toLocaleString('en-SG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('set-rates').textContent = `ECB date ${fx.ecbDate ?? '–'}; other currencies ${fx.erDate ?? '–'}. Saved on this device ${age}.`;
+}
+
+$('fx-amount').addEventListener('input', (e) => { state.fxAmount = e.target.value; renderFx(); });
+$('fx-from').addEventListener('change', (e) => { state.fxFrom = e.target.value; remember(state.fxFrom); renderFx(); });
+$('fx-to').addEventListener('change', (e) => { state.fxTo = e.target.value; remember(state.fxTo); renderFx(); });
+$('fx-swap').onclick = () => {
+  let amount = null;
+  try { amount = readAmount(state.fxAmount); } catch { /* ignore */ }
+  if (amount && fx) state.fxAmount = fmt(amount.mul(cross(state.fxFrom, state.fxTo)), state.dp, { group: false });
+  [state.fxFrom, state.fxTo] = [state.fxTo, state.fxFrom];
+  renderFx();
+};
+$('fx-refresh').onclick = () => refreshRates(true);
+
+// ---------- Settings ----------
+function renderSettings() {
+  $('set-dp').replaceChildren(...[0, 1, 2, 3, 4, 5].map((n) => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.classList.toggle('active', n === state.dp);
+    b.onclick = () => { state.dp = n; save(); renderSettings(); renderCalc(); renderHistory(); };
+    return b;
+  }));
+  document.querySelectorAll('#set-clock button').forEach((b) => {
+    b.classList.toggle('active', (b.dataset.v === '24') === state.clock24);
+    b.onclick = () => { state.clock24 = b.dataset.v === '24'; save(); renderSettings(); };
+  });
+  $('version').textContent = VERSION;
+}
+
+// ---------- Start ----------
+buildUnitControls();
+renderSettings();
+renderCalc();
+renderHistory();
+show(state.screen);   // reopen the last-used screen
+tick();
+refreshRates(false);
+window.addEventListener('online', () => refreshRates(true));
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
