@@ -142,7 +142,7 @@ It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
 <div class="feat">
   <div class="box"><h2>Calculator</h2>
     <ul>
-      <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;).</li>
+      <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;). One <b>( )</b> key opens and closes brackets.</li>
       <li><b>%</b> for discounts and service charge: 8,000 &minus; 15% gives 6,800; 200 &times; 15% gives 30.</li>
       <li>Live result as you type; a history list you can tap to reuse an answer.</li>
       <li><b>Copy</b> puts the result on the clipboard, also in Units and Currency (Ctrl+C on a PC, Cmd+C on a Mac).</li>

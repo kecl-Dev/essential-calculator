@@ -16,18 +16,29 @@ No build step and no third-party libraries: plain HTML, CSS and JavaScript.
 python -m http.server 8765 --bind 127.0.0.1
 ```
 Open http://localhost:8765 in Edge or Chrome, then use **Install app** in the address bar.
-Once installed it works offline. To pick up code changes, run the server again and reopen the app twice.
+Once installed it works offline. To pick up code changes, bump the version (below), run the server again and reopen the app: it updates and reloads itself once.
 
 ## Files
 | File | Purpose |
 |---|---|
-| `js/exact.js` | Exact arithmetic (BigInt fractions), expression parser, number formatting |
+| `js/exact.js` | Exact arithmetic (BigInt fractions), expression parser including %, number formatting |
 | `js/units.js` | Unit tables (exact international definitions) |
 | `js/currency.js` | Rate fetching and caching, quick-tip generator |
-| `js/app.js` | Screens and state |
-| `sw.js` | Offline cache: bump `VERSION` on each release |
+| `js/clock.js` | Singapore time line, shown when abroad |
+| `js/app.js` | Screens, state, price list and Copy buttons |
+| `sw.js` | Offline cache and updates |
+| `docs/build_guide.py`, `docs/build_test_plan.py` | Build the two PDFs below |
+
+## Releasing
+1. Set the same version in `js/app.js`, `sw.js`, `docs/build_guide.py` and `docs/build_test_plan.py`.
+2. Add or change tests in `docs/build_test_plan.py` for what is new, then rebuild both PDFs.
+3. Push to `main`. GitHub Pages publishes it, and installed apps update themselves when opened online.
 
 ## Installation guide
-One-page PDF: [docs/eCal-Installation-Guide.pdf](docs/eCal-Installation-Guide.pdf)
+Two-page PDF (installation steps, then a summary of the app): [docs/eCal-Installation-Guide.pdf](docs/eCal-Installation-Guide.pdf)
 (web: https://kecl-dev.github.io/essential-calculator/docs/eCal-Installation-Guide.pdf).
 Rebuild it with `python docs/build_guide.py` (needs the `qrcode` package and Microsoft Edge).
+
+## Test plan
+Checklist for a phone and a PC, no technical knowledge needed: [docs/eCal-Test-Plan.pdf](docs/eCal-Test-Plan.pdf).
+Rebuild it with `python docs/build_test_plan.py` (same needs).
