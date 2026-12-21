@@ -1,7 +1,7 @@
 // Offline support: serve the app from cache, update it in the background.
 // Bump VERSION when releasing: the browser then installs this new worker,
 // which downloads fresh copies of every file and replaces the old cache.
-const VERSION = 'ec-1.0.6';
+const VERSION = 'ec-1.0.7';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'js/app.js', 'js/exact.js', 'js/units.js', 'js/currency.js', 'js/clock.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

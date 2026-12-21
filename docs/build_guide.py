@@ -11,7 +11,7 @@ import qrcode
 import qrcode.image.svg
 
 URL = "https://kecl-dev.github.io/essential-calculator/"
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 DATE = "December 2026"
 AUTHOR = "Choon-Lin Ke"
 
@@ -144,6 +144,7 @@ It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
     <ul>
       <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;).</li>
       <li>Live result as you type; a history list you can tap to reuse an answer.</li>
+      <li><b>Copy</b> puts the result on the clipboard, ready to paste elsewhere (Ctrl+C on a PC, Cmd+C on a Mac).</li>
       <li>Exact decimal maths, so 0.1 + 0.2 gives 0.3 and 1 &divide; 3 &times; 3 gives 1.</li>
       <li>On a Windows PC or Mac the keyboard works too (Enter, Backspace, Esc).</li>
     </ul></div>

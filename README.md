@@ -5,7 +5,7 @@ No build step and no third-party libraries: plain HTML, CSS and JavaScript.
 
 ## Features
 - **Calculator**: + − × ÷ and brackets with normal precedence; exact fraction maths, so 0.1 + 0.2 = 0.3.
-  History tape (tap a line to reuse its result). Keyboard works on Windows (Enter, Backspace, Esc).
+  History tape (tap a line to reuse its result). **Copy** puts the result on the clipboard without thousands separators. Keyboard works on Windows (Enter, Backspace, Esc, Ctrl+C to copy).
 - **Units**: length, weight, temperature, volume, area, speed. Type a value and all units are shown; tap a row to convert from it.
 - **Currency**: any pair, with S$ as the default. Rates come from the ECB (via Frankfurter), plus open.er-api.com for currencies the ECB does not cover.
   Rates are saved on the device for offline use. **Quick tips** give a mental-maths rule in both directions, with its error margin.

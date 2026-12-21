@@ -3,7 +3,7 @@ import { singaporeLine } from './clock.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.0.6';
+export const VERSION = '1.0.7';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------
@@ -126,6 +126,7 @@ function equals() {
   } catch (err) {
     $('result').textContent = err.message;
     $('result').classList.add('error');
+    setCopyValue(null);
   }
 }
 
@@ -144,8 +145,29 @@ function renderCalc() {
     const v = preview(state.expr);
     r.textContent = v ? num(v) : '0';
     r.classList.toggle('dim', !state.justEvaluated && !!state.expr);
-  } catch { /* keep the last preview while typing */ }
+    setCopyValue(v && num(v, { group: false }));
+  } catch { setCopyValue(null); /* keep the last preview while typing, but don't offer it for copying */ }
   $('expr').scrollLeft = 1e6;
+}
+
+// Copy the result as shown (same rounding), but without thousands separators
+// so that it pastes as a number into spreadsheets, bank apps and forms.
+let copyValue = null, copyTimer;
+function setCopyValue(v) {
+  copyValue = v;
+  clearTimeout(copyTimer);
+  $('copy').textContent = 'Copy';
+  $('copy').disabled = !v;
+}
+async function copyResult() {
+  const v = copyValue;
+  if (!v) return;
+  let msg = 'Copied ✓';
+  try { await navigator.clipboard.writeText(v); } catch { msg = 'Copy failed'; }
+  if (copyValue !== v) return;   // the sum changed meanwhile
+  $('copy').textContent = msg;
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
 }
 
 function renderHistory() {
@@ -173,10 +195,17 @@ function useValue(v) {
 }
 
 document.querySelectorAll('.keypad button').forEach((b) => (b.onclick = () => press(b.dataset.k)));
+$('copy').onclick = copyResult;
 $('hist-clear').onclick = () => { history = []; saveHistory(); renderHistory(); };
 
 const KEYMAP = { '*': '×', x: '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', Delete: 'C', ',': '.' };
 document.addEventListener('keydown', (ev) => {
+  if (state.screen === 'calc' && (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey
+      && ev.key.toLowerCase() === 'c' && !String(getSelection())) {   // selected text copies as usual
+    ev.preventDefault();
+    copyResult();
+    return;
+  }
   if (state.screen !== 'calc' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const k = KEYMAP[ev.key] ?? ev.key;
   if (/^[\d.()+=]$/.test(k) || ['×', '÷', '−', '⌫', 'C'].includes(k)) {
