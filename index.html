@@ -38,8 +38,8 @@
       </div>
       <div class="keypad">
         <button data-k="C" class="fn">C</button>
-        <button data-k="(" class="fn">(</button>
-        <button data-k=")" class="fn">)</button>
+        <button data-k="()" class="fn" aria-label="Brackets">( )</button>
+        <button data-k="%" class="fn">%</button>
         <button data-k="÷" class="op">÷</button>
         <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
         <button data-k="×" class="op">×</button>
@@ -72,7 +72,7 @@
         <input id="fx-amount" class="amount" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount">
         <select id="fx-from" aria-label="From currency"></select>
       </div>
-      <div class="swap-row"><button id="fx-swap" class="swap" aria-label="Swap currencies">⇅</button></div>
+      <div class="swap-row"><button id="fx-copy" class="link copy" aria-label="Copy the converted amount">Copy</button><button id="fx-swap" class="swap" aria-label="Swap currencies">⇅</button></div>
       <div class="field-row">
         <output id="fx-result" class="amount out">0</output>
         <select id="fx-to" aria-label="To currency"></select>
@@ -82,6 +82,11 @@
       <div class="card">
         <h2>Quick tip (mental maths)</h2>
         <div id="fx-tips"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="fx-list-head">Price list</h2>
+        <ul id="fx-list" class="price-list"></ul>
       </div>
 
       <p class="note">At card terminals and ATMs abroad, choose the <b>local currency</b>, not S$: the “pay in S$” option (DCC) costs 3–5% more.</p>

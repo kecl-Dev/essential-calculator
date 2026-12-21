@@ -3,7 +3,7 @@ import { singaporeLine } from './clock.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.0.7';
+export const VERSION = '1.1.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------
@@ -19,15 +19,34 @@ const save = () => localStorage.setItem('ec.state', JSON.stringify(state));
 const saveHistory = () => localStorage.setItem('ec.history', JSON.stringify(history.slice(0, 100)));
 // Round to the chosen decimal places, but never show a non-zero value as 0:
 // tiny values get 3 significant figures instead (e.g. 1 m² = 0.000247 acres).
-function num(q, opts) {
+function num(q, opts, maxDp = state.dp) {
   q = Q.from(q);
-  let s = fmt(q, state.dp, opts);
+  let s = fmt(q, maxDp, opts);
   if (!q.isZero() && /^-?0(\.0*)?$/.test(s)) {
-    let dp = state.dp;
+    let dp = maxDp;
     while (/^-?0(\.0*)?$/.test(fmt(q, dp, { group: false })) && dp < 30) dp++;
     s = fmt(q, dp + 2, opts);
   }
   return s;
+}
+
+// Copy buttons. Values are copied as shown (same rounding) but without thousands
+// separators, so they paste as numbers into spreadsheets, bank apps and forms.
+function setCopy(btn, v) {
+  btn.copyValue = v;
+  clearTimeout(btn.copyTimer);
+  btn.textContent = 'Copy';
+  btn.disabled = !v;
+}
+async function copyFrom(btn) {
+  const v = btn.copyValue;
+  if (!v) return;
+  let msg = 'Copied ✓';
+  try { await navigator.clipboard.writeText(v); } catch { msg = 'Copy failed'; }
+  if (btn.copyValue !== v) return;   // the value changed meanwhile
+  btn.textContent = msg;
+  clearTimeout(btn.copyTimer);
+  btn.copyTimer = setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
 }
 
 // Amount fields accept plain numbers or simple sums like "3×12.5".
@@ -75,15 +94,17 @@ function preview(expr) {
 function press(k) {
   const fresh = state.justEvaluated;
   state.justEvaluated = false;
+  // The single bracket key closes an open bracket when that makes sense, else opens one.
+  if (k === '()') k = !fresh && openCount() > 0 && /[\d.)%]/.test(last()) ? ')' : '(';
   if (/\d/.test(k)) {
     if (fresh) state.expr = '';
-    if (last() === ')') state.expr += '×';
+    if (/[)%]/.test(last())) state.expr += '×';
     if (currentNumber() === '0') state.expr = state.expr.slice(0, -1);
     state.expr += k;
   } else if (k === '.') {
     if (fresh) state.expr = '';
     if (currentNumber().includes('.')) return;
-    if (last() === ')') state.expr += '×';
+    if (/[)%]/.test(last())) state.expr += '×';
     state.expr += currentNumber() === '' ? '0.' : '.';
   } else if (OPS.includes(k)) {
     if (state.expr === '' || last() === '(') { if (k === '−') state.expr += k; }
@@ -95,10 +116,12 @@ function press(k) {
     } else state.expr += k;
   } else if (k === '(') {
     if (fresh) state.expr = '';
-    if (/[\d.)]/.test(last())) state.expr += '×';
+    if (/[\d.)%]/.test(last())) state.expr += '×';
     state.expr += '(';
   } else if (k === ')') {
     if (openCount() > 0 && !OPS.includes(last()) && last() !== '(') state.expr += ')';
+  } else if (k === '%') {
+    if (/[\d.)]/.test(last())) state.expr += '%';
   } else if (k === '⌫') {
     state.expr = fresh ? '' : state.expr.slice(0, -1);
   } else if (k === 'C') {
@@ -126,7 +149,7 @@ function equals() {
   } catch (err) {
     $('result').textContent = err.message;
     $('result').classList.add('error');
-    setCopyValue(null);
+    setCopy($('copy'), null);
   }
 }
 
@@ -145,29 +168,9 @@ function renderCalc() {
     const v = preview(state.expr);
     r.textContent = v ? num(v) : '0';
     r.classList.toggle('dim', !state.justEvaluated && !!state.expr);
-    setCopyValue(v && num(v, { group: false }));
-  } catch { setCopyValue(null); /* keep the last preview while typing, but don't offer it for copying */ }
+    setCopy($('copy'), v && num(v, { group: false }));
+  } catch { setCopy($('copy'), null); /* keep the last preview while typing, but don't offer it for copying */ }
   $('expr').scrollLeft = 1e6;
-}
-
-// Copy the result as shown (same rounding), but without thousands separators
-// so that it pastes as a number into spreadsheets, bank apps and forms.
-let copyValue = null, copyTimer;
-function setCopyValue(v) {
-  copyValue = v;
-  clearTimeout(copyTimer);
-  $('copy').textContent = 'Copy';
-  $('copy').disabled = !v;
-}
-async function copyResult() {
-  const v = copyValue;
-  if (!v) return;
-  let msg = 'Copied ✓';
-  try { await navigator.clipboard.writeText(v); } catch { msg = 'Copy failed'; }
-  if (copyValue !== v) return;   // the sum changed meanwhile
-  $('copy').textContent = msg;
-  clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
 }
 
 function renderHistory() {
@@ -195,7 +198,7 @@ function useValue(v) {
 }
 
 document.querySelectorAll('.keypad button').forEach((b) => (b.onclick = () => press(b.dataset.k)));
-$('copy').onclick = copyResult;
+$('copy').onclick = () => copyFrom($('copy'));
 $('hist-clear').onclick = () => { history = []; saveHistory(); renderHistory(); };
 
 const KEYMAP = { '*': '×', x: '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', Delete: 'C', ',': '.' };
@@ -203,12 +206,12 @@ document.addEventListener('keydown', (ev) => {
   if (state.screen === 'calc' && (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey
       && ev.key.toLowerCase() === 'c' && !String(getSelection())) {   // selected text copies as usual
     ev.preventDefault();
-    copyResult();
+    copyFrom($('copy'));
     return;
   }
   if (state.screen !== 'calc' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const k = KEYMAP[ev.key] ?? ev.key;
-  if (/^[\d.()+=]$/.test(k) || ['×', '÷', '−', '⌫', 'C'].includes(k)) {
+  if (/^[\d.()+=%]$/.test(k) || ['×', '÷', '−', '⌫', 'C'].includes(k)) {
     ev.preventDefault();
     press(k);
   }
@@ -246,10 +249,14 @@ function renderUnits() {
   $('unit-list').replaceChildren(...c.units.filter((u) => u[0] !== state.unitFrom).map(([id, name]) => {
     const li = document.createElement('li');
     const out = v ? convert(c, v, state.unitFrom, id) : null;
-    li.innerHTML = `<span class="r-val"></span><span class="r-unit"><b></b><small></small></span>`;
+    li.innerHTML = `<span class="r-val"></span><span class="r-unit"><b></b><small></small></span><button class="link copy"></button>`;
     li.querySelector('.r-val').textContent = out ? num(out) : '–';
     li.querySelector('b').textContent = id;
     li.querySelector('small').textContent = name;
+    const copy = li.querySelector('.copy');
+    copy.setAttribute('aria-label', `Copy ${name}`);
+    setCopy(copy, out && num(out, { group: false }));
+    copy.onclick = (e) => { e.stopPropagation(); copyFrom(copy); };
     li.onclick = () => {
       if (out) state.unitValue = num(out, { group: false });
       state.unitFrom = id;
@@ -310,6 +317,21 @@ function tipLine(from, to, amount) {
   return div;
 }
 
+// Ten round prices around everyday spending (e.g. ¥100 to ¥100,000), converted.
+function renderPriceList(from, to, rate) {
+  const mid = Math.max(100, exampleAmount(rate.toNumber()));
+  const digits = stdDigits(to);
+  $('fx-list-head').textContent = `Price list: ${from} → ${to}`;
+  $('fx-list').replaceChildren(...[1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].map((m) => {
+    const price = Q.from(mid).mul(m).div(100);
+    const li = document.createElement('li');
+    li.innerHTML = '<span></span><b></b>';
+    li.querySelector('span').textContent = fmt(price, 0);
+    li.querySelector('b').textContent = num(price.mul(rate), { minDp: digits }, digits);
+    return li;
+  }));
+}
+
 function renderFx() {
   save();
   fillCurrencySelects();
@@ -317,6 +339,8 @@ function renderFx() {
   if (!fx) {
     $('fx-result').textContent = '–';
     $('fx-rate').textContent = '';
+    $('fx-list').replaceChildren();
+    setCopy($('fx-copy'), null);
     $('fx-tips').textContent = 'Rates are needed: connect to the internet and tap “Refresh rates”.';
     status.textContent = fxStatus === 'loading' ? 'Loading rates…' : 'No rates yet';
     return;
@@ -337,7 +361,11 @@ function renderFx() {
   const rate = cross(from, to);
   let amount = null;
   try { amount = readAmount(state.fxAmount); } catch { /* typing */ }
-  $('fx-result').textContent = amount ? num(amount.mul(rate), { minDp: Math.min(state.dp, stdDigits(to)) }) : '–';
+  const minDp = Math.min(state.dp, stdDigits(to));
+  const converted = amount && amount.mul(rate);
+  $('fx-result').textContent = converted ? num(converted, { minDp }) : '–';
+  setCopy($('fx-copy'), converted && num(converted, { minDp, group: false }));
+  renderPriceList(from, to, rate);
   const src = [fx.src[from], fx.src[to]].includes('ER') ? 'open.er-api.com' : 'ECB';
   const date = src === 'ECB' ? fx.ecbDate : fx.erDate;
   $('fx-rate').textContent = `1 ${from} = ${sig(rate.toNumber())} ${to} · 1 ${to} = ${sig(1 / rate.toNumber())} ${from} · ${src}, ${date ?? '?'}`;
@@ -380,6 +408,7 @@ $('fx-swap').onclick = () => {
   [state.fxFrom, state.fxTo] = [state.fxTo, state.fxFrom];
   renderFx();
 };
+$('fx-copy').onclick = () => copyFrom($('fx-copy'));
 $('fx-refresh').onclick = () => refreshRates(true);
 
 // ---------- Settings ----------

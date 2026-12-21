@@ -11,7 +11,7 @@ import qrcode
 import qrcode.image.svg
 
 URL = "https://kecl-dev.github.io/essential-calculator/"
-VERSION = "1.0.7"
+VERSION = "1.1.0"
 DATE = "December 2026"
 AUTHOR = "Choon-Lin Ke"
 
@@ -143,20 +143,23 @@ It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
   <div class="box"><h2>Calculator</h2>
     <ul>
       <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;).</li>
+      <li><b>%</b> for discounts and service charge: 8,000 &minus; 15% gives 6,800; 200 &times; 15% gives 30.</li>
       <li>Live result as you type; a history list you can tap to reuse an answer.</li>
-      <li><b>Copy</b> puts the result on the clipboard, ready to paste elsewhere (Ctrl+C on a PC, Cmd+C on a Mac).</li>
+      <li><b>Copy</b> puts the result on the clipboard, also in Units and Currency (Ctrl+C on a PC, Cmd+C on a Mac).</li>
       <li>Exact decimal maths, so 0.1 + 0.2 gives 0.3 and 1 &divide; 3 &times; 3 gives 1.</li>
       <li>On a Windows PC or Mac the keyboard works too (Enter, Backspace, Esc).</li>
     </ul></div>
   <div class="box"><h2>Units</h2>
     <ul>
       <li>Length, weight, temperature, volume (including US cups and spoons), area (including ft&sup2; and m&sup2;) and speed.</li>
+      <li>Asian market units: Chinese jin, Hong Kong catty and Japanese tsubo.</li>
       <li>Type one value and see it in every unit of that kind at once; tap a row to convert from that unit.</li>
       <li>Uses the exact international definitions of each unit.</li>
     </ul></div>
   <div class="box"><h2>Currency</h2>
     <ul>
       <li>Any pair of about 160 currencies, with S$ as the default; buttons for recently used currencies.</li>
+      <li>Price list: ten round prices converted at a glance, such as &yen;100 to &yen;100,000 in S$.</li>
       <li>Daily mid-market rates from the European Central Bank, with a second source for currencies it does not cover.</li>
       <li>Rates are saved on the device with their date, so conversion works offline.</li>
       <li>Reminder to pay in local currency abroad, not S$ (dynamic currency conversion costs 3&ndash;5% more).</li>

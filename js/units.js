@@ -14,6 +14,7 @@ export const CATEGORIES = [
     id: 'weight', name: 'Weight', units: [
       ['g', 'Gram', '0.001'], ['kg', 'Kilogram', '1'], ['t', 'Tonne', '1000'],
       ['oz', 'Ounce', '0.028349523125'], ['lb', 'Pound', '0.45359237'], ['st', 'Stone', '6.35029318'],
+      ['jin', 'Jin (China)', '0.5'], ['catty', 'Catty (Hong Kong)', '0.60478982'],   // HK: Cap. 68
     ],
   },
   {
@@ -34,6 +35,7 @@ export const CATEGORIES = [
     id: 'area', name: 'Area', units: [
       ['cm²', 'Square centimetre', '0.0001'], ['m²', 'Square metre', '1'],
       ['ft²', 'Square foot', '0.09290304'], ['yd²', 'Square yard', '0.83612736'],
+      ['tsubo', 'Tsubo (Japan)', '400/121'],
       ['ac', 'Acre', '4046.8564224'], ['ha', 'Hectare', '10000'], ['km²', 'Square kilometre', '1000000'],
     ],
   },

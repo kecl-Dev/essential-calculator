@@ -65,15 +65,23 @@ export function fmt(q, maxDp, { minDp = 0, group = true } = {}) {
   return frac ? `${int}.${frac}` : int;
 }
 
-// Evaluate an expression using + − × ÷ and brackets, with normal precedence.
+// Evaluate an expression using + − × ÷, % and brackets, with normal precedence.
+// As on ordinary calculators, "+ 15%" and "− 15%" mean 15% of what comes before
+// (8000 − 15% = 6800); anywhere else 15% is simply 0.15 (200 × 15% = 30).
 export function evaluate(expr) {
-  const tokens = expr.replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+×÷*/()−]/g) || [];
+  const tokens = expr.replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+×÷*/()−%]/g) || [];
   if (tokens.join('') !== expr.replace(/\s+/g, '')) throw new Error('Invalid expression');
   let i = 0;
+  let barePercent = false;   // was the last product just a percentage, e.g. "15%"?
   const peek = () => tokens[i];
   const next = () => tokens[i++];
 
   function primary() {
+    let v = atom();
+    while (peek() === '%') { next(); v = v.div(100); }
+    return v;
+  }
+  function atom() {
     const t = next();
     if (t === undefined) throw new Error('Incomplete');
     if (t === '(') {
@@ -88,9 +96,11 @@ export function evaluate(expr) {
   }
   function product() {
     let v = primary();
+    barePercent = tokens[i - 1] === '%';
     while (['×', '÷', '*', '/'].includes(peek())) {
       const op = next();
       v = op === '×' || op === '*' ? v.mul(primary()) : v.div(primary());
+      barePercent = false;
     }
     return v;
   }
@@ -98,7 +108,9 @@ export function evaluate(expr) {
     let v = product();
     while (['+', '-', '−'].includes(peek())) {
       const op = next();
-      v = op === '+' ? v.add(product()) : v.sub(product());
+      let t = product();
+      if (barePercent) t = t.mul(v);
+      v = op === '+' ? v.add(t) : v.sub(t);
     }
     return v;
   }
