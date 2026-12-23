@@ -54,6 +54,7 @@ HTML = f"""<!DOCTYPE html>
   ol, ul {{ margin: 0; padding-left: 18px; }}
   li {{ margin-bottom: 2px; }}
   .tip {{ font-size: 9.5pt; color: #5d6b69; margin: 4px 0; }}
+  .warn {{ font-weight: 700; color: #7a2e0e; background: #fff1c2; border-left: 4px solid #d97706; border-radius: 4px; padding: 3px 8px; margin: 4px 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
   table {{ border-collapse: collapse; width: 100%; }}
   th, td {{ text-align: left; vertical-align: top; padding: 3px 8px; border-bottom: 1px solid #d5dcdb; }}
   th {{ background: #e9eeed; }}
@@ -84,7 +85,7 @@ HTML = f"""<!DOCTYPE html>
       <li>Tap the three-dot menu, then <b>Install app</b>. If it shows <b>Add to home screen</b>, tap it and choose <b>Install</b>.</li>
       <li>Open eCal from the new icon.</li>
     </ol>
-    <p class="tip">Do not choose &ldquo;Create shortcut&rdquo;: that opens eCal as a browser tab with an address bar.</p>
+    <p class="warn">Do NOT choose &ldquo;Create shortcut&rdquo;: eCal would open in a browser tab with an address bar.</p>
   </div>
   <div class="box"><h2>iPhone / iPad</h2>
     <ol>
