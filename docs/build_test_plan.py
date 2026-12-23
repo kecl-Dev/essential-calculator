@@ -31,7 +31,7 @@ SECTIONS = [
          "An icon named eCal: on the phone's home screen or app list, in the Start menu (Windows) or in the Dock (Mac).", "both"),
     ]),
     ("Opening the app", "", [
-        ("Close the browser, then tap or click the eCal icon.", "eCal opens in its own window, with no web address bar.", "both"),
+        ("Close the browser, then tap or click the eCal icon.", "eCal opens in its own window, with no web address bar. If an iPhone shows one, write an X, then add eCal again with “Open as Web App” on.", "both"),
         ("Look at the top of the screen.", "The correct time, with the seconds ticking, and today's date.", "both"),
         ("Tap Calculator, Units, Currency and Settings in turn.", "Each screen opens and nothing is cut off at the edges.", "both"),
         ("In Settings, look at the bottom of the screen. Then set decimal places to 2.", f"The version is {VERSION}. The 2 is highlighted.", "both"),

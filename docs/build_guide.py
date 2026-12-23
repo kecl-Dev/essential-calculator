@@ -90,7 +90,8 @@ HTML = f"""<!DOCTYPE html>
     <ol>
       <li>Open the address in <b>Safari</b>.</li>
       <li>Tap <b>Share</b> (square with an up-arrow).</li>
-      <li>Tap <b>Add to Home Screen</b>, check the name is eCal, tap <b>Add</b>.</li>
+      <li>Tap <b>Add to Home Screen</b> (it may be under <b>More</b>).</li>
+      <li>Check the name is eCal and <b>Open as Web App</b> is <b>on</b> (iOS 26 or later), then tap <b>Add</b>.</li>
       <li>Open eCal from the new icon.</li>
     </ol>
   </div>
@@ -123,7 +124,7 @@ HTML = f"""<!DOCTYPE html>
 <h2>If something is not right</h2>
 <table>
   <tr><th style="width:38%">What you see</th><th>What to do</th></tr>
-  <tr><td>An address bar or browser toolbar around eCal</td><td>The icon is a shortcut, not the installed app. Remove it and install again (see above).</td></tr>
+  <tr><td>An address bar or browser toolbar around eCal</td><td>The icon is only a shortcut. Remove it and install again (see above). On iPhone, keep <b>Open as Web App</b> on.</td></tr>
   <tr><td>The version in Settings is not the latest</td><td>Close eCal completely (on Android, swipe it away in recent apps), then open it again.</td></tr>
   <tr><td>&ldquo;No rates yet&rdquo; on the Currency screen</td><td>Connect to the internet and tap <b>Refresh rates</b>.</td></tr>
 </table>
