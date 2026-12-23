@@ -55,6 +55,7 @@ HTML = f"""<!DOCTYPE html>
   li {{ margin-bottom: 2px; }}
   .tip {{ font-size: 9.5pt; color: #5d6b69; margin: 4px 0; }}
   .warn {{ font-weight: 700; color: #7a2e0e; background: #fff1c2; border-left: 4px solid #d97706; border-radius: 4px; padding: 3px 8px; margin: 4px 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
+  .hl {{ font-weight: 700; color: #7a2e0e; background: #fff1c2; border-left: 4px solid #d97706; border-radius: 4px; padding: 1px 6px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
   table {{ border-collapse: collapse; width: 100%; }}
   th, td {{ text-align: left; vertical-align: top; padding: 3px 8px; border-bottom: 1px solid #d5dcdb; }}
   th {{ background: #e9eeed; }}
@@ -92,7 +93,7 @@ HTML = f"""<!DOCTYPE html>
       <li>Open the address in <b>Safari</b>.</li>
       <li>Tap <b>Share</b> (square with an up-arrow).</li>
       <li>Tap <b>Add to Home Screen</b> (it may be under <b>More</b>).</li>
-      <li>Check the name is eCal and <b>Open as Web App</b> is <b>on</b> (iOS 26 or later), then tap <b>Add</b>.</li>
+      <li><span class="hl">Make sure &ldquo;Open as Web App&rdquo; is ON</span> (iOS 26 or later), then tap <b>Add</b>.</li>
       <li>Open eCal from the new icon.</li>
     </ol>
   </div>
