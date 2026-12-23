@@ -5,7 +5,7 @@ No build step and no third-party libraries: plain HTML, CSS and JavaScript.
 
 ## Features
 - **Calculator**: + − × ÷, % and brackets with normal precedence (8000 − 15% = 6800); exact fraction maths, so 0.1 + 0.2 = 0.3.
-  History tape (tap a line to reuse its result). **Copy** (here, in Units and in Currency) puts the result on the clipboard without thousands separators. Keyboard works on Windows (Enter, Backspace, Esc, Ctrl+C to copy).
+  History tape (tap a line to reuse its result). **+/−** changes the sign of the last number or bracket. The result is also shown converted with the current currency pair (can be turned off in Settings). **Clear** history offers **Undo** for 8 seconds. **Copy** (here, in Units and in Currency) puts the result on the clipboard without thousands separators. Keyboard works on Windows (Enter, Backspace, Esc, F9 for +/−, Ctrl+C to copy).
 - **Units**: length, weight, temperature, volume, area, speed, plus jin, catty and tsubo. Type a value and all units are shown; tap a row to convert from it.
 - **Currency**: any pair, with S$ as the default. Rates come from the ECB (via Frankfurter), plus open.er-api.com for currencies the ECB does not cover.
   Rates are saved on the device for offline use. A **price list** converts ten round prices at a glance. **Quick tips** give a mental-maths rule in both directions, with its error margin.

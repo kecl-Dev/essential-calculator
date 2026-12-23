@@ -43,6 +43,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .link.copy { flex: none; min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
 .copy:disabled { opacity: .45; cursor: default; }
 .expr { flex: 1; min-width: 0; min-height: 1.6em; color: var(--muted); font-size: 1.25rem; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.back { flex: none; width: 56px; height: 40px; border-radius: 12px; background: var(--op); font-size: 1.2rem; }
+.back:active { filter: brightness(.9); }
+.calc-fx { min-height: 1.5em; color: var(--accent); font-size: 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .result { font-size: 2.6rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
 .result.dim { color: var(--muted); }
 .result.error { color: var(--error); font-size: 1.4rem; }
@@ -54,6 +57,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .keypad button:active { filter: brightness(.9); }
 .keypad .op, .keypad .fn { background: var(--op); }
 .keypad .eq { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+/* Short screens (e.g. a small phone with the browser bar showing): keep every key visible. */
+@media (max-height: 660px) {
+  .history { min-height: 0; }
+  .display { padding: 4px 4px 6px; }
+  .keypad { gap: 6px; }
+  .keypad button { height: 44px; }
+}
 
 /* Shared controls */
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; flex-shrink: 0; }

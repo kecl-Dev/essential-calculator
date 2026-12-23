@@ -3,12 +3,12 @@ import { singaporeLine } from './clock.js';
 import { CATEGORIES, convert } from './units.js';
 import { loadRates, cachedRates, quickTip, errText, exampleAmount, sym, currencyName, stdDigits } from './currency.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Saved state ----------
 const DEFAULTS = {
-  screen: 'calc', dp: 2, clock24: false,
+  screen: 'calc', dp: 2, clock24: false, calcFx: true,
   expr: '', justEvaluated: false,
   unitCat: 'length', unitFrom: 'm', unitValue: '1',
   fxFrom: 'JPY', fxTo: 'SGD', fxAmount: '1000', fxRecent: ['JPY', 'HKD', 'USD', 'MYR', 'CNY', 'EUR'],
@@ -60,6 +60,7 @@ function show(screen) {
   state.screen = screen; save();
   document.querySelectorAll('.screen').forEach((s) => (s.hidden = s.id !== screen));
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.screen === screen));
+  if (screen === 'calc') renderCalcFx();   // the currency pair may have changed
   if (screen === 'fx') renderFx();
   if (screen === 'units') renderUnits();
 }
@@ -89,6 +90,25 @@ function preview(expr) {
   let e = expr.replace(/[+−×÷(]+$/, '');
   e += ')'.repeat(Math.max(0, [...e].filter((c) => c === '(').length - [...e].filter((c) => c === ')').length));
   return e ? evaluate(e) : null;
+}
+
+// Change the sign of the last number or bracket (or of the one about to be typed).
+// After + or − the operator itself flips: 8+3 becomes 8−3, the same as 8+(−3).
+function changeSign(expr) {
+  let start = expr.length;
+  if (expr[start - 1] === '%') start--;
+  if (expr[start - 1] === ')') {
+    let depth = 0;
+    do { start--; depth += expr[start] === ')' ? 1 : expr[start] === '(' ? -1 : 0; } while (depth);
+  } else {
+    while (/[\d.]/.test(expr[start - 1] ?? '')) start--;
+  }
+  const head = expr.slice(0, start), tail = expr.slice(start);
+  const prev = head.slice(-1), rest = head.slice(0, -1);
+  if (prev === '+') return rest + '−' + tail;
+  if (prev !== '−' && prev !== '-') return head + '−' + tail;
+  const isSign = rest === '' || /[(×÷]$/.test(rest);   // a sign, not a subtraction
+  return rest + (isSign ? '' : '+') + tail;
 }
 
 function press(k) {
@@ -124,6 +144,9 @@ function press(k) {
     if (/[\d.)]/.test(last())) state.expr += '%';
   } else if (k === '⌫') {
     state.expr = fresh ? '' : state.expr.slice(0, -1);
+  } else if (k === '±') {
+    state.expr = changeSign(state.expr);
+    state.justEvaluated = fresh;   // a finished result stays a result
   } else if (k === 'C') {
     state.expr = '';
   } else if (k === '=') {
@@ -137,6 +160,7 @@ function equals() {
   if (!state.expr) return;
   let e = state.expr.replace(/[+−×÷(]+$/, '');
   e += ')'.repeat(Math.max(0, openCount()));
+  if (!e) return;
   try {
     const v = evaluate(e);
     const exact = fmt(v, 15, { group: false });
@@ -150,6 +174,7 @@ function equals() {
     $('result').textContent = err.message;
     $('result').classList.add('error');
     setCopy($('copy'), null);
+    renderCalcFx();
   }
 }
 
@@ -171,6 +196,20 @@ function renderCalc() {
     setCopy($('copy'), v && num(v, { group: false }));
   } catch { setCopy($('copy'), null); /* keep the last preview while typing, but don't offer it for copying */ }
   $('expr').scrollLeft = 1e6;
+  renderCalcFx();
+}
+
+// The result converted with the pair chosen in Currency, e.g. "¥8,500 ≈ S$68.51".
+function renderCalcFx() {
+  const line = $('calc-fx');
+  line.hidden = !state.calcFx;
+  line.textContent = '';
+  const { fxFrom: from, fxTo: to } = state;
+  if (!state.calcFx || !$('copy').copyValue || !rateOf(from) || !rateOf(to)) return;
+  const v = preview(state.expr);
+  if (!v || v.isZero()) return;
+  const money = (c, q, opts) => num(q, opts).replace(/^(-?)/, (m) => m + sym(c));
+  line.textContent = `${money(from, v)} ≈ ${money(to, v.mul(cross(from, to)), { minDp: Math.min(state.dp, stdDigits(to)) })}`;
 }
 
 function renderHistory() {
@@ -197,11 +236,31 @@ function useValue(v) {
   renderCalc();
 }
 
-document.querySelectorAll('.keypad button').forEach((b) => (b.onclick = () => press(b.dataset.k)));
+document.querySelectorAll('.keypad button, #back').forEach((b) => (b.onclick = () => press(b.dataset.k)));
 $('copy').onclick = () => copyFrom($('copy'));
-$('hist-clear').onclick = () => { history = []; saveHistory(); renderHistory(); };
 
-const KEYMAP = { '*': '×', x: '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', Delete: 'C', ',': '.' };
+// Clear the history, offering Undo for a few seconds in the same place.
+let cleared = null, clearedTimer;
+function endUndo() {
+  cleared = null;
+  clearTimeout(clearedTimer);
+  $('hist-clear').textContent = 'Clear';
+}
+$('hist-clear').onclick = () => {
+  if (cleared) {
+    history = [...history, ...cleared];   // keep anything calculated since
+    endUndo();
+  } else if (history.length) {
+    cleared = history;
+    history = [];
+    $('hist-clear').textContent = 'Undo';
+    clearedTimer = setTimeout(endUndo, 8000);
+  }
+  saveHistory();
+  renderHistory();
+};
+
+const KEYMAP = { '*': '×', x: '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', Delete: 'C', F9: '±', ',': '.' };
 document.addEventListener('keydown', (ev) => {
   if (state.screen === 'calc' && (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey
       && ev.key.toLowerCase() === 'c' && !String(getSelection())) {   // selected text copies as usual
@@ -211,7 +270,7 @@ document.addEventListener('keydown', (ev) => {
   }
   if (state.screen !== 'calc' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const k = KEYMAP[ev.key] ?? ev.key;
-  if (/^[\d.()+=%]$/.test(k) || ['×', '÷', '−', '⌫', 'C'].includes(k)) {
+  if (/^[\d.()+=%]$/.test(k) || ['×', '÷', '−', '⌫', '±', 'C'].includes(k)) {
     ev.preventDefault();
     press(k);
   }
@@ -391,6 +450,7 @@ async function refreshRates(force) {
   } catch {
     fxStatus = fx ? 'offline' : 'none';
   }
+  renderCalcFx();
   if (state.screen === 'fx') renderFx(); else if (fx) renderFxSettingsOnly();
 }
 function renderFxSettingsOnly() {
@@ -423,6 +483,10 @@ function renderSettings() {
   document.querySelectorAll('#set-clock button').forEach((b) => {
     b.classList.toggle('active', (b.dataset.v === '24') === state.clock24);
     b.onclick = () => { state.clock24 = b.dataset.v === '24'; save(); renderSettings(); };
+  });
+  document.querySelectorAll('#set-calcfx button').forEach((b) => {
+    b.classList.toggle('active', (b.dataset.v === 'on') === state.calcFx);
+    b.onclick = () => { state.calcFx = b.dataset.v === 'on'; save(); renderSettings(); renderCalcFx(); };
   });
   $('version').textContent = VERSION;
 }

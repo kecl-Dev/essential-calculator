@@ -12,7 +12,7 @@ from pathlib import Path
 import qrcode
 import qrcode.image.svg
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DATE = "December 2026"
 AUTHOR = "Choon-Lin Ke"
 GUIDE = "https://kecl-dev.github.io/essential-calculator/docs/eCal-Installation-Guide.pdf"
@@ -45,8 +45,10 @@ SECTIONS = [
         ("Enter 8000 − 15% =", "6,800 (15% off)", "both"),
         ("Enter 200 × 15% =", "30", "both"),
         ("Enter 5 ÷ 0 =", "“Cannot divide by zero”, and Copy is greyed out. The app keeps working after you press C.", "both"),
-        ("Enter 128, then press ⌫ once.", "12", "both"),
+        ("Enter 128, then press ⌫ (beside the sum) once.", "12", "both"),
+        ("Press C, enter 8 × 3, then press +/− twice.", "-24 after the first press, 24 after the second.", "both"),
         ("Press C, enter 10 +, then tap “(2+3)×4 = 20” in the history.", "10+20, with the result 30.", "both"),
+        ("Tap Clear beside History, then tap Undo within 8 seconds.", "The history disappears, then comes back.", "both"),
         ("Use the keyboard: type 12.5+7.5 and press Enter. Press Ctrl+C (Mac: Cmd+C) and paste into a note.", "20, both in eCal and in the note.", "pc"),
         ("Back in eCal, press Esc.", "0", "pc"),
     ]),
@@ -59,7 +61,9 @@ SECTIONS = [
     ]),
     ("Currency", "Rates change daily, so compare with the rate shown on the screen.", [
         ("Enter 1000, from JPY to SGD.", "An S$ amount equal to 1,000 × the rate shown, with the rate's source and date.", "both"),
-        ("Read the quick tip and work it out in your head.", "Your answer matches the tip's example and is close to the exact amount. The error margin is shown.", "both"),
+        ("Go to Calculator and enter 600 + 400.", "Under the result 1,000: “¥1,000 ≈ S$…”, the same amount as in Currency.", "both"),
+        ("In Settings, turn “Currency line in Calculator” off, then on again.", "The line under the result disappears from Calculator, then comes back.", "both"),
+        ("Back in Currency, read the quick tip and work it out in your head.", "Your answer matches the tip's example and is close to the exact amount. The error margin is shown.", "both"),
         ("Scroll to the price list and find 1,000.", "Ten prices from 100 to 100,000. The amount for 1,000 equals the result at the top.", "both"),
         ("Tap Copy, then paste into a note.", "The same S$ amount as on the screen.", "both"),
         ("Tap the swap button (⇅).", "It now converts S$ to yen, giving about ¥1,000 (small rounding difference).", "both"),
@@ -94,8 +98,8 @@ for title, note, tests in SECTIONS:
     rows.append(f'<tbody><tr class="sec"><td colspan="5">{title}{extra}</td></tr>{body}</tbody>')
 
 # Estimated minutes per device: (all tests, without installation tests 1 to 3). Not measured.
-TIMES = [("Android phone", "phone", 30, 25), ("iPhone / iPad", "phone", 30, 25),
-         ("Windows PC", "pc", 25, 20), ("Mac", "pc", 25, 20)]
+TIMES = [("Android phone", "phone", 35, 30), ("iPhone / iPad", "phone", 35, 30),
+         ("Windows PC", "pc", 30, 25), ("Mac", "pc", 30, 25)]
 count = lambda d: sum(dev in ("both", d) for _, _, tests in SECTIONS for _, _, dev in tests)
 time_rows = (
     "<tr><th>Estimated time</th>" + "".join(f"<th>{t[0]}</th>" for t in TIMES) + "</tr>"

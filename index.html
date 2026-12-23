@@ -33,8 +33,10 @@
         <div class="expr-row">
           <button id="copy" class="link copy" title="Copy the result (Ctrl+C)">Copy</button>
           <div id="expr" class="expr"></div>
+          <button id="back" data-k="⌫" class="back" aria-label="Backspace">⌫</button>
         </div>
         <div id="result" class="result">0</div>
+        <div id="calc-fx" class="calc-fx" hidden></div>
       </div>
       <div class="keypad">
         <button data-k="C" class="fn">C</button>
@@ -49,7 +51,7 @@
         <button data-k="+" class="op">+</button>
         <button data-k="0">0</button>
         <button data-k=".">.</button>
-        <button data-k="⌫" class="fn" aria-label="Backspace">⌫</button>
+        <button data-k="±" class="fn" aria-label="Change sign" title="Change sign (F9)">+/−</button>
         <button data-k="=" class="eq">=</button>
       </div>
     </section>
@@ -107,6 +109,13 @@
         <h2>Clock</h2>
         <div id="set-clock" class="seg">
           <button data-v="12">12-hour</button><button data-v="24">24-hour</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Currency line in Calculator</h2>
+        <p class="hint">Shows the result converted with the pair chosen in Currency.</p>
+        <div id="set-calcfx" class="seg">
+          <button data-v="on">On</button><button data-v="off">Off</button>
         </div>
       </div>
       <div class="card">

@@ -11,7 +11,7 @@ import qrcode
 import qrcode.image.svg
 
 URL = "https://kecl-dev.github.io/essential-calculator/"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DATE = "December 2026"
 AUTHOR = "Choon-Lin Ke"
 
@@ -144,12 +144,14 @@ It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
 <div class="feat">
   <div class="box"><h2>Calculator</h2>
     <ul>
-      <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;). One <b>( )</b> key opens and closes brackets.</li>
+      <li>+ &minus; &times; &divide; and brackets, with the usual order (&times; and &divide; before + and &minus;).</li>
       <li><b>%</b> for discounts and service charge: 8,000 &minus; 15% gives 6,800; 200 &times; 15% gives 30.</li>
-      <li>Live result as you type; a history list you can tap to reuse an answer.</li>
-      <li><b>Copy</b> puts the result on the clipboard, also in Units and Currency (Ctrl+C on a PC, Cmd+C on a Mac).</li>
+      <li>Live result as you type; a history list you can tap to reuse an answer. <b>Clear</b> has <b>Undo</b>.</li>
+      <li>One <b>( )</b> key for brackets; <b>+/&minus;</b> changes the sign.</li>
+      <li>The result is also shown in S$ (or your chosen currency pair), so you can add up prices abroad.</li>
+      <li><b>Copy</b> puts the result on the clipboard, also in Units and Currency.</li>
       <li>Exact decimal maths, so 0.1 + 0.2 gives 0.3 and 1 &divide; 3 &times; 3 gives 1.</li>
-      <li>On a Windows PC or Mac the keyboard works too (Enter, Backspace, Esc).</li>
+      <li>On a PC or Mac the keyboard works too (Enter, Backspace, Esc, Ctrl+C or Cmd+C to copy).</li>
     </ul></div>
   <div class="box"><h2>Units</h2>
     <ul>
@@ -182,7 +184,7 @@ It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
     </ul></div>
   <div class="box"><h2>Settings and convenience</h2>
     <ul>
-      <li>Decimal places from 0 to 5; 12- or 24-hour clock.</li>
+      <li>Decimal places from 0 to 5; 12- or 24-hour clock; currency line in Calculator on or off.</li>
       <li>Opens on the screen you used last; history and settings are kept on each device.</li>
       <li>Very small results are never rounded to 0 (they show 3 significant figures).</li>
     </ul></div>
