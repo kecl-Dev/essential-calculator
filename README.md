@@ -28,17 +28,19 @@ Once installed it works offline. To pick up code changes, bump the version (belo
 | `js/app.js` | Screens, state, price list and Copy buttons |
 | `sw.js` | Offline cache and updates |
 | `docs/build_guide.py`, `docs/build_test_plan.py` | Build the two PDFs below |
+| `tests/run_checks.py`, `tests/checks.html` | Automated checks, including the basic sums and conversions |
 
 ## Releasing
 1. Set the same version in `js/app.js`, `sw.js`, `docs/build_guide.py` and `docs/build_test_plan.py`.
-2. Add or change tests in `docs/build_test_plan.py` for what is new, then rebuild both PDFs.
-3. Push to `main`. GitHub Pages publishes it, and installed apps update themselves when opened online.
+2. Run `python tests/run_checks.py` (needs Microsoft Edge). Every check must pass. Add checks for what is new.
+3. If a new feature is not obvious, add a test for it in `docs/build_test_plan.py`. Then rebuild both PDFs.
+4. Push to `main`. GitHub Pages publishes it, and installed apps update themselves when opened online.
 
 ## Installation guide
-Two-page PDF (installation steps, then a summary of the app): [docs/eCal-Installation-Guide.pdf](docs/eCal-Installation-Guide.pdf)
+For everyone, and the first step for testers. Two-page PDF (installation steps, then a summary of the app): [docs/eCal-Installation-Guide.pdf](docs/eCal-Installation-Guide.pdf)
 (web: https://kecl-dev.github.io/essential-calculator/docs/eCal-Installation-Guide.pdf).
 Rebuild it with `python docs/build_guide.py` (needs the `qrcode` package and Microsoft Edge).
 
 ## Test plan
-Checklist for a phone and a PC, no technical knowledge needed: [docs/eCal-Test-Plan.pdf](docs/eCal-Test-Plan.pdf).
+For testers, after installing. Two-page checklist of the less obvious features, on a phone or a PC, no technical knowledge needed: [docs/eCal-Test-Plan.pdf](docs/eCal-Test-Plan.pdf).
 Rebuild it with `python docs/build_test_plan.py` (same needs).

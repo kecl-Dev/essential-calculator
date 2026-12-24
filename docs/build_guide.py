@@ -14,6 +14,7 @@ URL = "https://kecl-dev.github.io/essential-calculator/"
 VERSION = "1.2.0"
 DATE = "December 2026"
 AUTHOR = "Choon-Lin Ke"
+TEST_PLAN = URL + "docs/eCal-Test-Plan.pdf"
 
 DOCS = Path(__file__).resolve().parent
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -25,7 +26,7 @@ qr_svg = qr_svg[qr_svg.index("<svg"):]   # drop the XML declaration
 icon = (DOCS.parent / "icons" / "icon-192.png").as_uri()
 
 HTML = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>eCal installation guide and summary</title>
+<html lang="en"><head><meta charset="utf-8"><title>eCal Installation Guide – Start here</title>
 <style>
   @page {{ size: A4; margin: 11mm 15mm; }}
   body {{ font: 10pt/1.36 "Segoe UI", Arial, sans-serif; color: #14201f; margin: 0; }}
@@ -44,9 +45,12 @@ HTML = f"""<!DOCTYPE html>
   .nowrap {{ white-space: nowrap; }}
   .intro {{ display: flex; gap: 18px; align-items: center; margin: 10px 0 4px; }}
   .intro p {{ margin: 0 0 4px; }}
-  .addr {{ font-weight: 600; color: #0f766e; font-size: 11.5pt; }}
+  .addr {{ font-weight: 600; color: #0f766e; white-space: nowrap; }}
+  .btn {{ display: inline-block; background: #0f766e; color: #fff; font-weight: 700; font-size: 12pt; text-decoration: none; border-radius: 8px; padding: 5px 14px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
+  .next {{ border: 2px solid #0f766e; border-radius: 8px; padding: 5px 12px; margin: 8px 0 0; }}
+  .next a {{ color: #0f766e; font-weight: 700; }}
   .qr {{ flex: none; text-align: center; font-size: 8.5pt; color: #5d6b69; }}
-  .qr svg {{ width: 26mm; height: 26mm; display: block; }}
+  .qr svg {{ width: 26mm; height: 26mm; display: block; margin: 0 auto; }}
   h2 {{ font-size: 12.5pt; color: #0f766e; margin: 8px 0 3px; }}
   .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }}
   .box {{ border: 1px solid #d5dcdb; border-radius: 8px; padding: 8px 12px 6px; break-inside: avoid; }}
@@ -64,19 +68,20 @@ HTML = f"""<!DOCTYPE html>
 
 <header>
   <img src="{icon}" alt="">
-  <div><h1>eCal &ndash; Essential Calculator</h1>
-  <p class="sub">Installation guide &middot; version {VERSION} &middot; {DATE}</p>
+  <div><h1>eCal Installation Guide &ndash; Start here</h1>
+  <p class="sub">eCal (Essential Calculator) &middot; version {VERSION} &middot; {DATE}</p>
   <p class="by">Author: <b>{AUTHOR}</b> &middot; developed with the help of Claude by Anthropic</p></div>
 </header>
 
 <div class="intro">
   <div>
-    <p>eCal is a calculator with unit conversion and currency exchange, including quick mental-maths tips for currencies.
-    It installs from its web address: no app store, free, and it works offline once installed.</p>
-    <p>Address: <span class="addr">{URL}</span></p>
-    <p class="tip">On a phone, scan the QR code with the camera to open the address.</p>
+    <p><b>Purpose:</b> install eCal on your phone or PC (about 5 minutes). eCal is a calculator with unit conversion and
+    currency exchange. It is free, needs no app store, and works offline once installed.</p>
+    <p><a class="btn" href="{URL}">Open eCal to install it</a><br>
+    or type this address: <a class="addr" href="{URL}">{URL}</a></p>
+    <p class="tip">Then follow the steps for your device. Wrong browser? Copy the address into the one named there.</p>
   </div>
-  <div class="qr">{qr_svg}Scan to open</div>
+  <div class="qr">{qr_svg}On paper or a PC?<br>Scan with your phone</div>
 </div>
 
 <div class="grid">
@@ -115,11 +120,13 @@ HTML = f"""<!DOCTYPE html>
   </div>
 </div>
 
+<p class="next"><b>Installed, and testing eCal?</b> Go back to the <a href="{TEST_PLAN}">eCal Test Plan</a> and start at <b>Step 2</b>.</p>
+
 <h2>After installing</h2>
 <ul>
-  <li><b>Open eCal once while online</b> so it saves the exchange rates. After that it works offline, using the saved rates (their date is shown).</li>
-  <li>Rates refresh by themselves when you are online and the saved ones are over 6 hours old. Before a trip, open eCal once on Wi-Fi.</li>
-  <li><b>Updates are automatic</b>: eCal checks when you open it or switch back to it, and reloads itself once. <b>Settings</b> shows the version.</li>
+  <li><b>Open eCal once while online</b> so it saves the exchange rates. After that it also works offline.</li>
+  <li>Rates over 6 hours old refresh by themselves when you are online. Before a trip, open eCal once on Wi-Fi.</li>
+  <li><b>Updates are automatic</b>: eCal checks when you open it. <b>Settings</b> shows the version.</li>
   <li>Each device keeps its own calculation history and settings.</li>
 </ul>
 
@@ -133,8 +140,6 @@ HTML = f"""<!DOCTYPE html>
 
 <h2>Removing eCal</h2>
 <p style="margin:0">Android: long-press the icon, <b>App info</b>, <b>Uninstall</b>. &nbsp;iPhone: long-press the icon, <b>Remove App</b>. &nbsp;Windows: Start menu, right-click eCal, <b>Uninstall</b>. &nbsp;Mac: in Finder, open <b>Applications</b> in your home folder and move eCal to the Bin.</p>
-
-<footer>Exchange rates: European Central Bank (via Frankfurter), with open.er-api.com for other currencies. Mid-market rates, without bank or card fees.</footer>
 
 <section class="page">
 <h1>About eCal</h1>
@@ -165,7 +170,7 @@ It works on Android, iPhone, Windows and Mac, and keeps working offline.</p>
     <ul>
       <li>Any pair of about 160 currencies, with S$ as the default; buttons for recently used currencies.</li>
       <li>Price list: ten round prices converted at a glance, such as &yen;100 to &yen;100,000 in S$.</li>
-      <li>Daily mid-market rates from the European Central Bank, with a second source for currencies it does not cover.</li>
+      <li>Daily mid-market rates from the European Central Bank, with open.er-api.com for currencies it does not cover. Bank and card fees are not included.</li>
       <li>Rates are saved on the device with their date, so conversion works offline.</li>
       <li>Reminder to pay in local currency abroad, not S$ (dynamic currency conversion costs 3&ndash;5% more).</li>
     </ul></div>

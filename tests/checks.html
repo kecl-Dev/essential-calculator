@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>eCal checks</title></head><body>
+<!-- Automated checks of the basic functions. Run them with: python tests/run_checks.py
+     They press the real buttons of the app, loaded in the frame below, with fixed exchange rates. -->
+<pre id="report">Running…</pre>
+<iframe id="app" width="400" height="800"></iframe>
+<script type="module">
+import { singaporeLine } from '../js/clock.js';
+
+const lines = [];
+let failed = 0;
+function check(name, got, want) {
+  const ok = got === want;
+  if (!ok) failed++;
+  lines.push(`${ok ? 'ok  ' : 'FAIL'}  ${name}${ok ? '' : `: got "${got}", expected "${want}"`}`);
+}
+
+const frame = document.getElementById('app');
+const load = () => new Promise((done) => { frame.onload = done; frame.src = '../index.html'; });
+const $ = (sel) => frame.contentDocument.querySelector(sel);
+const $$ = (sel) => [...frame.contentDocument.querySelectorAll(sel)];
+const text = (sel) => $(sel).textContent;
+const screen = (id) => $(`.tabs [data-screen="${id}"]`).click();
+const setting = (sel, label) => $$(`${sel} button`).find((b) => b.textContent === label).click();
+function fill(sel, value, event = 'input') {
+  $(sel).value = value;
+  $(sel).dispatchEvent(new frame.contentWindow.Event(event));
+}
+// Press keys, starting from a cleared sum. "±" is the +/− key and "b" is one bracket key press.
+function keys(s) {
+  $('[data-k="C"]').click();
+  for (const k of s.replaceAll(' ', '')) $(`[data-k="${k === 'b' ? '()' : k}"]`).click();
+}
+function sum(s, want) { keys(s); check(`Calculator: ${s}`, text('#result'), want); }
+function unit(cat, value, from, to, want) {
+  $$('#unit-cats button').find((b) => b.dataset.id === cat).click();
+  fill('#unit-value', value);
+  fill('#unit-from', from, 'change');
+  const row = $$('#unit-list li').find((li) => li.querySelector('b').textContent === to);
+  check(`Units: ${value} ${from} in ${to}`, row.querySelector('.r-val').textContent, want);
+}
+
+try {
+  localStorage.clear();
+  // Fixed rates, "fetched" now, so that the app does not go online for new ones.
+  localStorage.setItem('ec.rates', JSON.stringify({
+    rates: { SGD: 1, JPY: 125, HKD: 6, USD: 0.8 }, src: { SGD: 'ECB', JPY: 'ECB', HKD: 'ECB', USD: 'ECB' },
+    ecbDate: '2026-01-02', erDate: null, fetchedAt: Date.now(),
+  }));
+  await load();
+
+  screen('calc');
+  sum('2+3×4', '14');
+  sum('b2+3b×4=', '20');
+  sum('0.1+0.2=', '0.3');
+  sum('1÷3×3=', '1');
+  sum('1234.5×1000=', '1,234,500');
+  check('Copy leaves out the commas', $('#copy').copyValue, '1234500');
+  sum('8000−15%=', '6,800');
+  sum('200×15%=', '30');
+  sum('88+10%+9%=', '105.51');
+  sum('128⌫', '12');
+  sum('8×3±', '-24');
+  sum('8×3±±', '24');
+  sum('8+3±', '5');
+  sum('5÷0=', 'Cannot divide by zero');
+  check('Copy is off after an error', $('#copy').disabled, true);
+  sum('2÷3=', '0.67');
+  keys('100+');
+  $$('#history li').find((li) => li.querySelector('.h-val').textContent === '6,800').click();
+  check('Tap a history line to reuse it', `${text('#expr')} = ${text('#result')}`, '100+6,800 = 6,900');
+  for (const key of ['Escape', ...'12.5+7.5', 'Enter']) {
+    frame.contentDocument.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown', { key }));
+  }
+  check('Keyboard: 12.5+7.5 Enter', text('#result'), '20');
+  const count = $$('#history li').length;
+  $('#hist-clear').click();
+  check('Clear empties the history', $$('#history li').length, 0);
+  $('#hist-clear').click();
+  check('Undo brings the history back', $$('#history li').length, count);
+
+  screen('units');
+  unit('length', '1', 'm', 'ft', '3.28');
+  unit('length', '1', 'm', 'in', '39.37');
+  unit('weight', '1', 'kg', 'lb', '2.2');
+  unit('weight', '1', 'kg', 'jin', '2');
+  unit('weight', '1', 'kg', 'catty', '1.65');
+  unit('temp', '100', '°F', '°C', '37.78');
+  unit('temp', '-40', '°C', '°F', '-40');
+  unit('volume', '1', 'gal', 'L', '3.79');
+  unit('area', '1000', 'ft²', 'm²', '92.9');
+  unit('area', '1', 'tsubo', 'm²', '3.31');
+  $$('#unit-list li').find((li) => li.querySelector('b').textContent === 'ft²').click();
+  check('Tap a row to convert from it', `${$('#unit-value').value} ${$('#unit-from').value}`, '35.58 ft²');
+  unit('area', '1', 'm²', 'ac', '0.000247');
+  unit('speed', '100', 'km/h', 'mph', '62.14');
+
+  screen('fx');
+  check('Currency: ¥1,000 in S$', text('#fx-result'), '8.00');
+  check('Price list has ten prices', $$('#fx-list li').length, 10);
+  check('Quick tip for yen', text('#fx-tips .tip-rule'), 'drop two zeros (÷ 100), then × 0.8');
+  $('#fx-swap').click();
+  check('Swap: S$8 in yen', text('#fx-result'), '1,000');
+  $('#fx-swap').click();
+  $$('#fx-recent button').find((b) => b.textContent === 'HKD').click();
+  fill('#fx-amount', '600');
+  check('Currency: HK$600 in S$', text('#fx-result'), '100.00');
+  screen('calc');
+  keys('600+400');
+  check('Currency line in Calculator', text('#calc-fx'), 'HK$1,000 ≈ S$166.67');
+
+  screen('fx');
+  frame.contentWindow.fetch = () => Promise.reject(new Error('offline'));
+  $('#fx-refresh').click();
+  await new Promise((r) => setTimeout(r, 200));
+  check('Offline: says so', text('#fx-status').startsWith('Offline: using rates saved'), true);
+  check('Offline: still converts', text('#fx-result'), '100.00');
+  const noon = new Date('2026-01-02T04:00:00Z');   // 12:00 in Singapore
+  check('Singapore time shows in Tokyo', singaporeLine(noon, { clock24: true, localZone: 'Asia/Tokyo' }), 'Singapore 12:00');
+  check('No Singapore line at home', singaporeLine(noon, { localZone: 'Asia/Singapore' }), null);
+
+  screen('settings');
+  setting('#set-calcfx', 'Off');
+  check('Currency line can be turned off', $('#calc-fx').hidden, true);
+  setting('#set-dp', '5');
+  screen('calc');
+  sum('2÷3=', '0.66667');
+  screen('units');
+
+  await load();   // close and reopen
+  check('Reopens on the last screen', $('#units').hidden, false);
+  check('Remembers the decimal places', text('#set-dp .active'), '5');
+  check('Remembers the history', $$('#history li').length, count + 1);
+} catch (err) {
+  failed++;
+  lines.push(`FAIL  The checks stopped: ${err.stack ?? err}`);
+}
+lines.push('', failed ? `RESULT: ${failed} FAILED` : `RESULT: all ${lines.length} checks passed`);
+document.getElementById('report').textContent = lines.join('\n');
+</script>
+</body></html>
